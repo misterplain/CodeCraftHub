@@ -1,17 +1,21 @@
-const mongoose = require('mongoose');
-const dotenv = require('dotenv');
+/**
+ * config/db.js
+ * Responsible for connecting to MongoDB using the MONGODB_URI env var.
+ * Exits the process on unrecoverable connection errors.
+ */
 
-dotenv.config();
+const mongoose = require('mongoose');
 
 const connectDB = async () => {
   try {
-    await mongoose.connect(process.env.MONGODB_URI, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-    });
-    console.log('MongoDB connected');
+    const uri = process.env.MONGODB_URI;
+    if (!uri) throw new Error('MONGODB_URI is not set in environment');
+
+    // Mongoose v6+ has sane defaults, extra options are not required.
+    await mongoose.connect(uri);
+    console.log('✅ MongoDB connected');
   } catch (error) {
-    console.error('MongoDB connection error:', error);
+    console.error('❌ MongoDB connection error:', error.message);
     process.exit(1);
   }
 };
